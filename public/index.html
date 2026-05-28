@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIKAIA — Contestazione disciplinare</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.47.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.0/marked.min.js"></script>
+<style>
+  :root{
+    --teal:#2E5E57; --teal-d:#244B45; --teal-bg:#E7F0ED; --teal-bd:#CFE2DC;
+    --cream:#F5F1E8; --cream-bd:#E7E0D3; --cream-hov:#EFE9DA; --cream-bg2:#FAF6EC;
+    --page:#FCFBF7; --panel:#FFFFFF; --ink:#1F2A28; --muted:#6E6E66; --mute2:#9A958A;
+    --line:#ECE6DA; --err:#C2543E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--page);color:var(--ink);
+    font-family:Georgia,"Times New Roman",serif;}
+  .shell{max-width:780px;margin:36px auto;padding:0 16px;}
+  .panel{background:var(--page);border:1px solid var(--cream-bd);border-radius:16px;overflow:hidden;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;
+    padding:14px 22px;border-bottom:1px solid var(--line);background:var(--panel);}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand .logo{font-size:24px;color:var(--teal);}
+  .brand .name{font-size:22px;letter-spacing:1px;font-weight:500;}
+  .pill{font-size:12px;color:var(--teal);background:var(--teal-bg);
+    border:1px solid var(--teal-bd);padding:5px 13px;border-radius:20px;}
+  .body{padding:24px 22px 26px;}
+  .hero{text-align:center;margin-bottom:20px;}
+  .hero h1{font-size:28px;font-weight:500;margin:0;color:var(--ink);}
+  .hero p{font-size:14.5px;color:var(--muted);margin:7px 0 0;line-height:1.55;}
+  .inputcard{background:var(--panel);border:1px solid #E2DBCC;border-radius:14px;padding:14px;}
+  textarea{width:100%;border:none;outline:none;resize:vertical;font-family:inherit;
+    font-size:15px;color:var(--ink);background:transparent;line-height:1.6;min-height:120px;}
+  .inputbar{display:flex;align-items:center;justify-content:space-between;margin-top:6px;}
+  .hint{display:flex;align-items:center;gap:14px;color:var(--mute2);font-size:16px;}
+  .hint label{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;}
+  .hint label:hover{color:var(--ink);}
+  .send{width:42px;height:42px;border-radius:50%;border:none;background:var(--teal);
+    color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:19px;
+    transition:background .15s ease;}
+  .send:hover{background:var(--teal-d);}
+  .send:disabled{opacity:.55;cursor:not-allowed;}
+  .files{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;}
+  .file{font-size:12px;background:var(--cream);border:1px solid var(--cream-bd);
+    border-radius:14px;padding:4px 9px;display:flex;align-items:center;gap:6px;color:#5A5347;}
+  .file button{border:none;background:transparent;color:var(--mute2);cursor:pointer;font-size:13px;line-height:1;}
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:10px;margin-top:14px;}
+  .opts label{font-size:12px;color:var(--muted);}
+  .opts input,.opts select{width:100%;margin-top:4px;height:36px;
+    border:1px solid #E2DBCC;border-radius:8px;background:#fff;padding:0 9px;
+    font-family:inherit;font-size:13px;color:var(--ink);}
+  .opts input:focus,.opts select:focus{outline:none;border-color:var(--teal);}
+  .examples-h{font-size:12px;color:var(--mute2);letter-spacing:.5px;margin:18px 0 8px;}
+  .examples{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{font-family:inherit;font-size:12.5px;color:#5A5347;background:var(--cream);
+    border:1px solid var(--cream-bd);border-radius:18px;padding:6px 13px;cursor:pointer;}
+  .chip:hover{background:var(--cream-hov);}
+  .foot{margin-top:18px;font-size:12px;color:var(--mute2);line-height:1.55;
+    border-top:1px solid var(--line);padding-top:12px;}
+  .response{margin-top:18px;background:var(--cream-bg2);border:1px solid var(--cream-bd);
+    border-radius:14px;padding:18px 20px;display:none;}
+  .response.show{display:block;}
+  .response h3{font-size:13px;margin:0 0 10px;color:var(--muted);font-weight:500;letter-spacing:.4px;}
+  .response .md{font-size:15px;color:var(--ink);line-height:1.65;}
+  .response .md h1,.response .md h2,.response .md h3{font-family:Georgia,serif;color:var(--ink);}
+  .response .md h1{font-size:20px;margin-top:0;}
+  .response .md h2{font-size:17px;}
+  .response .md h3{font-size:15px;}
+  .response .md table{border-collapse:collapse;margin:8px 0;}
+  .response .md table th,.response .md table td{border:1px solid var(--cream-bd);padding:6px 10px;font-size:14px;}
+  .response .md ul,.response .md ol{padding-left:22px;}
+  .response .md code{font-family:Consolas,monospace;background:#fff;padding:1px 5px;border-radius:4px;font-size:13.5px;}
+  .actions{display:flex;gap:8px;margin-top:14px;}
+  .actions button{font-family:inherit;font-size:12.5px;border:1px solid var(--cream-bd);
+    background:#fff;color:var(--ink);padding:6px 13px;border-radius:8px;cursor:pointer;}
+  .actions button:hover{background:#fff8eb;}
+  .err-bar{margin-top:14px;display:none;font-size:13.5px;color:#7a2a18;
+    background:#FBE6DF;border:1px solid #EBC2B5;padding:9px 12px;border-radius:8px;}
+  .err-bar.show{display:block;}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid #fff;
+    border-top-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite;}
+  @keyframes sp{to{transform:rotate(360deg);}}
+  .err{outline:2px solid var(--err) !important;outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="panel">
+    <div class="topbar">
+      <div class="brand">
+        <i class="ti ti-building-bank logo" aria-hidden="true"></i>
+        <span class="name">DIKAIA</span>
+      </div>
+      <span class="pill">Contestazione disciplinare · MVP</span>
+    </div>
+    <div class="body">
+      <div class="hero">
+        <h1>Prepariamo la contestazione</h1>
+        <p>Incolla gli appunti e i fatti del caso, allega i documenti.<br>Il flusso ricostruisce i fatti, ti chiede solo cosa manca e prepara la bozza.</p>
+      </div>
+
+      <div class="inputcard">
+        <textarea id="facts" placeholder="Es. Una dipendente dell'ufficio qualità ha comunicato erroneamente a un cliente che avevamo cambiato gli ingredienti…"></textarea>
+
+        <div id="filesList" class="files"></div>
+
+        <div class="inputbar">
+          <div class="hint">
+            <label title="Allega documenti (PDF, immagini, screenshot)">
+              <i class="ti ti-paperclip" aria-hidden="true"></i> allega
+              <input type="file" id="fileInput" multiple accept=".pdf,image/*,.txt" style="display:none;">
+            </label>
+            <i class="ti ti-book" title="Quadro giuridico incorporato" aria-hidden="true"></i>
+          </div>
+          <button class="send" id="send" aria-label="Avvia la contestazione">
+            <i class="ti ti-arrow-right" id="sendIcon" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="opts">
+        <label>CCNL applicato
+          <input id="ccnl" type="text" placeholder="es. Gomma-plastica">
+        </label>
+        <label>Ipotesi licenziamento
+          <select id="lic">
+            <option value="non indicata">Non indicata</option>
+            <option value="sì — valutare sospensione cautelare">Sì</option>
+            <option value="no">No</option>
+          </select>
+        </label>
+        <label>Riserva danni
+          <select id="dan">
+            <option value="non indicata">Non indicata</option>
+            <option value="sì">Sì</option>
+            <option value="no">No</option>
+          </select>
+        </label>
+        <label>Consegna
+          <select id="cons">
+            <option value="non indicata">Non indicata</option>
+            <option value="raccomandata A/R">Raccomandata A/R</option>
+            <option value="consegna a mani con «per mera ricevuta»">A mani</option>
+            <option value="PEC">PEC</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="examples-h">Esempi rapidi (clicca per precompilare)</div>
+      <div class="examples" id="examples"></div>
+
+      <div class="err-bar" id="errBar"></div>
+
+      <div class="response" id="response">
+        <h3>Risposta dell'assistente DIKAIA</h3>
+        <div class="md" id="md"></div>
+        <div class="actions">
+          <button id="copyBtn">Copia testo</button>
+          <button id="newBtn">Nuovo caso</button>
+        </div>
+      </div>
+
+      <div class="foot">
+        Strumento di supporto: l'avvocato verifica e firma. &nbsp;·&nbsp; I dati personali trattati restano sotto la responsabilità dello Studio.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const examples = [
+    { t:"Errore qualità + assenze", lic:"no", dan:"sì", txt:"Una dipendente dell'ufficio qualità ha comunicato erroneamente a un cliente importante che avevamo cambiato gli ingredienti dei prodotti, creando allarme e il rischio di perdere il cliente (danno stimato ~50.000 €). Ha poi reagito male alle critiche, con linguaggio scorretto verso la responsabile. Nei giorni successivi è stata assente ingiustificata per due giorni e in ritardo un altro giorno." },
+    { t:"Mancata collaborazione (audit)", lic:"no", dan:"sì", txt:"Un dipendente dell'ufficio qualità non ha fornito i documenti per l'audit di un cliente tedesco e ha dichiarato che l'audit era annullato quando invece era confermato; abbiamo dovuto rinviarlo, con rischio di perdere il cliente. In un'altra occasione ha ritardato l'inizio del lavoro (11.30–13.11) senza avvisare la responsabile." },
+    { t:"Errori operativi (banca)", lic:"non indicata", dan:"sì", txt:"Un addetto di back office ha commesso una serie di errori operativi gravi nell'esecuzione di disposizioni. Alleghiamo la relazione con l'elenco puntuale degli errori. L'istruttoria è ancora in corso." },
+    { t:"Condotta grave / penale", lic:"sì — valutare sospensione cautelare", dan:"sì", txt:"Un commesso avrebbe tenuto una condotta gravemente inappropriata verso due clienti minorenni in negozio, segnalata dai genitori tramite un legale. Il dipendente è in periodo di prova. Le telecamere non hanno più le registrazioni. Stiamo valutando la sospensione cautelare." },
+    { t:"Sicurezza + infortunio", lic:"no", dan:"non indicata", txt:"Un addetto agli impianti non si è attenuto alle istruzioni di sicurezza, usando un mezzo senza la dovuta capacità di guida e causando un infortunio. Ci sono discrepanze sull'orario dichiarato rispetto alla denuncia INAIL." }
+  ];
+
+  const ex = document.getElementById('examples');
+  examples.forEach((e)=>{
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = e.t;
+    b.addEventListener('click', ()=>{
+      document.getElementById('facts').value = e.txt;
+      document.getElementById('lic').value = e.lic;
+      document.getElementById('dan').value = e.dan;
+      document.getElementById('facts').focus();
+    });
+    ex.appendChild(b);
+  });
+
+  let attached = [];
+  const filesList = document.getElementById('filesList');
+  document.getElementById('fileInput').addEventListener('change', (e)=>{
+    for (const f of e.target.files) attached.push(f);
+    renderFiles();
+    e.target.value = '';
+  });
+  function renderFiles(){
+    filesList.innerHTML = '';
+    attached.forEach((f, i)=>{
+      const chip = document.createElement('span');
+      chip.className = 'file';
+      chip.innerHTML = `<i class="ti ti-file" aria-hidden="true"></i><span>${escapeHtml(f.name)}</span>`;
+      const x = document.createElement('button'); x.textContent = '✕';
+      x.title = 'Rimuovi'; x.addEventListener('click', ()=>{ attached.splice(i,1); renderFiles(); });
+      chip.appendChild(x);
+      filesList.appendChild(chip);
+    });
+  }
+  function escapeHtml(s){return s.replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+
+  function showError(msg){
+    const e = document.getElementById('errBar');
+    e.textContent = msg; e.classList.add('show');
+  }
+  function clearError(){ document.getElementById('errBar').classList.remove('show'); }
+
+  async function send(){
+    clearError();
+    const facts = document.getElementById('facts').value.trim();
+    const ta = document.getElementById('facts');
+    if(!facts){ ta.classList.add('err'); ta.focus(); setTimeout(()=>ta.classList.remove('err'), 1400); return; }
+
+    const fd = new FormData();
+    fd.append('facts', facts);
+    fd.append('ccnl', document.getElementById('ccnl').value || '');
+    fd.append('licenziamento', document.getElementById('lic').value);
+    fd.append('danni', document.getElementById('dan').value);
+    fd.append('consegna', document.getElementById('cons').value);
+    attached.forEach(f => fd.append('files', f));
+
+    const sendBtn = document.getElementById('send');
+    const sendIcon = document.getElementById('sendIcon');
+    sendBtn.disabled = true;
+    sendIcon.outerHTML = '<span id="sendIcon" class="spinner" aria-hidden="true"></span>';
+
+    try {
+      const r = await fetch('/api/draft', { method:'POST', body: fd });
+      const data = await r.json();
+      if(!r.ok){ showError((data && data.error ? data.error : 'Errore') + (data && data.detail ? ' — ' + data.detail : '')); return; }
+      const md = document.getElementById('md');
+      md.innerHTML = window.marked ? window.marked.parse(data.reply || '') : ('<pre style="white-space:pre-wrap;">' + escapeHtml(data.reply || '') + '</pre>');
+      const resp = document.getElementById('response');
+      resp.classList.add('show');
+      resp.scrollIntoView({ behavior:'smooth', block:'start' });
+    } catch(err){
+      showError('Errore di rete: ' + (err && err.message ? err.message : err));
+    } finally {
+      const btn = document.getElementById('send');
+      btn.disabled = false;
+      document.getElementById('sendIcon').outerHTML = '<i class="ti ti-arrow-right" id="sendIcon" aria-hidden="true"></i>';
+    }
+  }
+
+  document.getElementById('send').addEventListener('click', send);
+  document.getElementById('facts').addEventListener('keydown', (e)=>{
+    if((e.metaKey || e.ctrlKey) && e.key === 'Enter') send();
+  });
+  document.getElementById('copyBtn').addEventListener('click', ()=>{
+    const txt = document.getElementById('md').innerText;
+    if(navigator.clipboard) navigator.clipboard.writeText(txt);
+    const b = document.getElementById('copyBtn'); const old = b.textContent;
+    b.textContent = 'Copiato'; setTimeout(()=>{ b.textContent = old; }, 1200);
+  });
+  document.getElementById('newBtn').addEventListener('click', ()=>{
+    document.getElementById('response').classList.remove('show');
+    document.getElementById('md').innerHTML = '';
+    document.getElementById('facts').value = '';
+    attached = []; renderFiles();
+    document.getElementById('facts').focus();
+  });
+</script>
+</body>
+</html>
